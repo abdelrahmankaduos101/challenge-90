@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تحدي الـ 90 يوم | معاً للتعافي</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Cairo -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
         tailwind.config = {
@@ -32,8 +29,6 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .fade-in { animation: fadeIn 0.25s ease-out; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
@@ -55,7 +50,7 @@
         <span id="toast-message"></span>
     </div>
 
-    <!-- Auth Screen (Login / Sign Up) -->
+    <!-- Auth Screen -->
     <div id="auth-screen" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8 fade-in my-auto">
             <div class="text-center mb-6">
@@ -66,7 +61,6 @@
                 <p class="text-slate-500 text-sm mt-1">سجّل دخولك أو أنشئ حساباً جديداً بباسورد خاص بك</p>
             </div>
 
-            <!-- Auth Mode Toggle -->
             <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl mb-6">
                 <button type="button" id="auth-tab-login" class="py-2.5 text-sm font-bold rounded-xl bg-white text-emerald-700 shadow-sm transition">
                     تسجيل الدخول
@@ -101,7 +95,6 @@
                 </button>
             </form>
 
-            <!-- Divider -->
             <div class="relative my-5">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-slate-200"></div>
@@ -111,7 +104,6 @@
                 </div>
             </div>
 
-            <!-- Google Sign-In Button -->
             <button type="button" id="google-signin-btn" class="w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 rounded-xl font-bold text-sm flex items-center justify-center gap-3 shadow-sm transition active:scale-95">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -156,6 +148,63 @@
         </div>
     </div>
 
+    <!-- Account Settings Modal (Edit Username, Password, Delete Account) -->
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-8 fade-in my-auto">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-slate-900">إعدادات الحساب</h3>
+                        <p class="text-xs text-slate-500">تعديل الاسم، كلمة المرور، أو حذف الحساب</p>
+                    </div>
+                </div>
+                <button onclick="closeAccountModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="account-edit-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">الاسم / اليوزر</label>
+                    <input type="text" id="edit-username-input" required maxlength="30"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">كلمة المرور الجديدة (اتركها فارغة لو لا تريد تغييرها)</label>
+                    <input type="password" id="edit-password-input" minlength="4" placeholder="••••••••"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">الصورة الرمزية</label>
+                    <div id="edit-avatar-selector" class="grid grid-cols-5 gap-2"></div>
+                </div>
+
+                <p id="account-modal-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-200"></p>
+
+                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition">
+                    حفظ التعديلات
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-200">
+                <div class="flex items-center justify-between gap-3 bg-rose-50 p-4 rounded-2xl border border-rose-200">
+                    <div>
+                        <h4 class="font-bold text-sm text-rose-900">حذف الحساب نهائياً</h4>
+                        <p class="text-xs text-rose-700 mt-0.5">سيتم مسح بيانات حسابك من التحدي ولا يمكن التراجع</p>
+                    </div>
+                    <button type="button" id="delete-own-account-btn" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition shrink-0">
+                        حذف الحساب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Relapse Confirmation Modal -->
     <div id="relapse-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8 fade-in border-t-4 border-amber-500">
@@ -194,7 +243,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                <button type="button" id="open-account-btn" title="إعدادات الحساب" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl border border-slate-700 transition">
                     <span id="header-avatar" class="text-lg">🦁</span>
                     <div class="hidden sm:flex items-center gap-1.5">
                         <span id="header-name" class="text-sm font-bold">...</span>
@@ -202,7 +251,8 @@
                             <i class="fa-solid fa-circle-check text-sky-400"></i> مالك الموقع
                         </span>
                     </div>
-                </div>
+                    <i class="fa-solid fa-gear text-xs text-slate-400"></i>
+                </button>
                 <button id="logout-btn" title="تسجيل خروج" class="bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-700 transition text-xs font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span class="hidden sm:inline">خروج</span>
@@ -211,21 +261,24 @@
         </div>
 
         <!-- Desktop Navigation Tabs -->
-        <nav class="hidden md:flex max-w-5xl mx-auto px-4 gap-3 border-t border-slate-800">
-            <button data-tab="dashboard" class="tab-btn active-tab py-3 px-4 text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap flex items-center gap-2 transition">
+        <nav class="hidden md:flex max-w-5xl mx-auto px-4 gap-2 border-t border-slate-800">
+            <button data-tab="dashboard" class="tab-btn py-3 px-3.5 text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap flex items-center gap-2 transition">
                 <i class="fa-solid fa-gauge-high"></i> لوحة التحكم
             </button>
-            <button data-tab="prayers" class="tab-btn py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
+            <button data-tab="prayers" class="tab-btn py-3 px-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
                 <i class="fa-solid fa-mosque"></i> صلواتي (خاصة 🔒)
             </button>
-            <button data-tab="leaderboard" class="tab-btn py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
+            <button data-tab="leaderboard" class="tab-btn py-3 px-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
                 <i class="fa-solid fa-trophy"></i> الأكثر التزاماً
             </button>
-            <button data-tab="history" class="tab-btn py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
+            <button data-tab="history" class="tab-btn py-3 px-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
                 <i class="fa-solid fa-clock-rotate-left"></i> السجل والصدقات
             </button>
-            <button data-tab="rules" class="tab-btn py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
+            <button data-tab="rules" class="tab-btn py-3 px-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-2 transition">
                 <i class="fa-solid fa-scale-balanced"></i> القواعد
+            </button>
+            <button id="admin-nav-btn" data-tab="admin" class="tab-btn hidden py-3 px-3.5 text-sm font-semibold border-b-2 border-transparent text-sky-300 hover:text-sky-200 whitespace-nowrap flex items-center gap-2 transition">
+                <i class="fa-solid fa-shield-halved"></i> إدارة الموقع
             </button>
         </nav>
     </header>
@@ -235,13 +288,29 @@
 
         <!-- TAB 1: DASHBOARD -->
         <section id="tab-dashboard" class="tab-content space-y-6 fade-in">
+            <!-- Random Motivational Quote Banner -->
+            <div class="bg-gradient-to-l from-emerald-900 via-slate-900 to-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-800 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-sparkles"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold text-emerald-300 block">عبارة تحفيزية لليوم</span>
+                        <p id="motivational-quote-text" class="text-sm sm:text-base font-bold text-white leading-relaxed"></p>
+                    </div>
+                </div>
+                <button type="button" id="refresh-quote-btn" title="عبارة جديدة" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 flex items-center justify-center shrink-0 transition">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+            </div>
+
             <!-- Hero Progress Card -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
-                        <span id="dash-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            مستمر في التحدي
+                            مستمر في التحدي • التاريخ العالمي: <span id="global-date-badge" class="font-mono">...</span>
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-black text-slate-900 flex flex-wrap items-center gap-2">
                             أهلاً يا <span id="dash-name" class="text-emerald-600">بطل</span>
@@ -260,19 +329,29 @@
                     </div>
                 </div>
 
-                <!-- Visual Progress Bar -->
                 <div class="relative w-full h-5 bg-slate-100 rounded-full overflow-hidden mb-6 shadow-inner">
                     <div id="dash-progress-bar" class="h-full bg-gradient-to-l from-emerald-400 to-emerald-600 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
                 </div>
 
-                <!-- Daily Lock Banner (shown when already checked in today) -->
+                <!-- Missed Yesterday Catch-Up Banner -->
+                <div id="missed-yesterday-box" class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="font-bold text-sm"><i class="fa-solid fa-clock-rotate-left text-amber-600 ml-1"></i> فاتك تسجيل يوم أمس (<span id="yesterday-date-label"></span>)</p>
+                        <p class="text-xs text-amber-800 mt-0.5">يمكنك تسجيل يوم أمس أولاً، ثم تسجيل يوم اليوم بشكل منفصل.</p>
+                    </div>
+                    <button type="button" id="btn-claim-yesterday" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition shrink-0">
+                        تسجيل يوم أمس بنجاح ✅
+                    </button>
+                </div>
+
+                <!-- Daily Lock Banner -->
                 <div id="daily-lock-banner" class="hidden mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-lg">
                         <i class="fa-solid fa-calendar-check"></i>
                     </div>
                     <div>
                         <p id="daily-lock-title" class="font-bold text-sm">تم تسجيل يومك بنجاح ✅ — نراك غداً إن شاء الله!</p>
-                        <p class="text-xs text-emerald-700 mt-0.5">التسجيل متاح مرة واحدة فقط كل يوم لضمان المصداقية والالتزام.</p>
+                        <p class="text-xs text-emerald-700 mt-0.5">التسجيل متاح مرة واحدة فقط لكل يوم حسب التوقيت العالمي.</p>
                     </div>
                 </div>
 
@@ -382,15 +461,12 @@
                     </div>
                 </div>
 
-                <!-- Prayer Progress Bar -->
                 <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden mb-6">
                     <div id="prayer-progress-bar" class="h-full bg-gradient-to-l from-teal-400 to-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
 
-                <!-- 5 Prayers List -->
                 <div id="prayers-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8"></div>
 
-                <!-- Completed Prayer Days Stats -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
@@ -408,6 +484,39 @@
 
         <!-- TAB 3: LEADERBOARD -->
         <section id="tab-leaderboard" class="tab-content hidden space-y-6 fade-in">
+            <!-- Privacy & Leaderboard Controls -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-eye-slash text-emerald-600"></i>
+                            إعدادات الظهور والخصوصية أمام الأصدقاء
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">تحكم في إخفاء بياناتك أو الخروج من قائمة الأكثر التزاماً</p>
+                    </div>
+                    <button type="button" id="btn-toggle-leaderboard-exit" class="px-4 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 self-start sm:self-auto">
+                        <i id="leaderboard-exit-icon" class="fa-solid fa-door-open"></i>
+                        <span id="leaderboard-exit-label">خروج من قائمة الأكثر التزاماً</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button type="button" id="btn-hide-progress" class="p-3.5 rounded-2xl border-2 text-xs font-bold flex items-center justify-between transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-chart-line"></i> إخفاء أيام التقدم</span>
+                        <span id="badge-hide-progress" class="px-2 py-0.5 rounded-full text-[11px]">ظاهر</span>
+                    </button>
+                    <button type="button" id="btn-hide-slips" class="p-3.5 rounded-2xl border-2 text-xs font-bold flex items-center justify-between transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-bolt"></i> إخفاء الزلات</span>
+                        <span id="badge-hide-slips" class="px-2 py-0.5 rounded-full text-[11px]">ظاهر</span>
+                    </button>
+                    <button type="button" id="btn-hide-charity" class="p-3.5 rounded-2xl border-2 text-xs font-bold flex items-center justify-between transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-hand-holding-heart"></i> إخفاء الصدقات المستحقة</span>
+                        <span id="badge-hide-charity" class="px-2 py-0.5 rounded-full text-[11px]">ظاهر</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Leaderboard List Card -->
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                     <div>
@@ -447,7 +556,7 @@
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
                 <div class="mb-6">
                     <h2 class="text-2xl font-black text-slate-900 mb-1">قوانين تحدي الـ 90 يوم</h2>
-                    <p class="text-slate-500 text-sm">التسجيل متاح مرة واحدة يومياً فقط، ونظام العقوبات يُطبق تلقائياً</p>
+                    <p class="text-slate-500 text-sm">التسجيل متاح مرة واحدة يومياً فقط حسب التوقيت العالمي، ونظام العقوبات يُطبق تلقائياً</p>
                 </div>
 
                 <div class="space-y-3">
@@ -494,6 +603,22 @@
             </div>
         </section>
 
+        <!-- TAB 6: OWNER ADMIN PANEL -->
+        <section id="tab-admin" class="tab-content hidden space-y-6 fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-sky-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold mb-2">
+                            <i class="fa-solid fa-shield-halved"></i> صلاحيات مالك الموقع
+                        </span>
+                        <h2 class="text-2xl font-black text-slate-900">إدارة حسابات المشاركين</h2>
+                        <p class="text-sm text-slate-500">يمكنك حذف الحسابات الزائدة أو المكررة من هنا</p>
+                    </div>
+                </div>
+                <div id="admin-users-list" class="space-y-3"></div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Footer -->
@@ -524,13 +649,17 @@
             <i class="fa-solid fa-scale-balanced text-base"></i>
             <span>القواعد</span>
         </button>
+        <button id="mob-admin-btn" data-tab="admin" class="mob-tab-btn hidden flex-col items-center gap-1 text-sky-600 font-semibold text-[10px] px-2 py-1">
+            <i class="fa-solid fa-shield-halved text-base"></i>
+            <span>الإدارة</span>
+        </button>
     </nav>
 
     <!-- Firebase SDK & App Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'challenge-90-days-default';
         const fallbackFirebaseConfig = {
@@ -550,6 +679,35 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        // Owner credentials rule (exact match only)
+        const OWNER_USERNAME = 'عبدالرحمن قادوس';
+        const OWNER_PASSWORD_SECRET = 'abdo12345';
+
+        // 20 Motivational Quotes
+        const MOTIVATIONAL_QUOTES = [
+            "الثبات على خطوة صغيرة كل يوم يصنع تغييراً لا يُقهر خلال 90 يوماً.",
+            "أنت أقوى من أي لحظة ضعف تمر بها؛ تذكر لماذا بدأت هذا التحدي.",
+            "كل يوم يمر وأنت صامد هو لبنة جديدة في بناء شخصيتك الحرة.",
+            "لا تنتظر أن يختفي الشعور بالرغبة، بل تحرك بقرارك وقيمتك.",
+            "النجاح ليس غياب العثرات، بل النهوض السريع بعدها وإكمال الطريق.",
+            "يوم واحد من الالتزام قد يبدو صغيراً، لكنه يغيّر مسار الأسبوع كله.",
+            "احترم الوعد الذي قطعته مع نفسك؛ فأنت تستحق حياة أنقى وأقوى.",
+            "السيطرة على النفس في التفاصيل اليومية هي أعظم بطولة.",
+            "كلما صعُب الطريق، اعرف أنك تقترب من مرحلة تحوّل حقيقية.",
+            "لا تقارن نفسك بغيرك؛ منافسك الحقيقي هو نسخة الأمس منك.",
+            "الالتزام اليوم هو راحة البال والفخر الحقيقي غداً.",
+            "حافظ على صلاتك ووقتك، فهما العمود الذي يثبّت باقي يومك.",
+            "تذكّر أن الزلة محطة تنبيه لا نهاية الطريق؛ انهض فوراً.",
+            "الاستمرارية تهزم الحماس المؤقت في كل مرة.",
+            "أنت تكتب الآن قصة صمود ستفخر بحكايتها لاحقاً.",
+            "خطوة واحدة صادقة اليوم خير من ألف خطوة مؤجلة.",
+            "اجعل هدف الـ 90 يوماً حاضراً أمام عينيك قبل كل قرار.",
+            "قوة إرادتك تنمو مثل العضلة كلما استخدمتها في الصبر والثبات.",
+            "لا تبيع راحتك طويلة المدى مقابل متعة عابرة لا تدوم.",
+            "ابدأ يومك بنية صادقة، واختمه برضا عن نفسك."
+        ];
 
         // State
         let activeUserId = null;
@@ -560,8 +718,13 @@
         let allParticipants = [];
         let authMode = 'login';
         let selectedAvatar = '🦁';
-        const avatars = ['🦁', '🦅', '🐺', '🌟', '🚀', '🛡️', '🏔️', '🔥', '🌱', '💎'];
+        let editSelectedAvatar = '🦁';
+        let globalTodayKey = null;
+        let globalYesterdayKey = null;
+        let lastQuoteIndex = -1;
+
         const authError = document.getElementById('auth-error');
+        const avatars = ['🦁', '🦅', '🐺', '🌟', '🚀', '🛡️', '🏔️', '🔥', '🌱', '💎'];
         const PRAYERS = [
             { key: 'fajr', label: 'الفجر', icon: 'fa-sun' },
             { key: 'dhuhr', label: 'الظهر', icon: 'fa-cloud-sun' },
@@ -577,20 +740,88 @@
             5: { charity: 0, addedDays: 0, label: 'الزلة الخامسة (إعادة من الصفر)' }
         };
 
-        const OWNER_NAMES = ['عبدالرحمن قادوس', 'عبدالرحمن', 'عبد الرحمن قادوس'];
-
-        // Helpers
-        function getTodayKey() {
-            const d = new Date();
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
+        // Global / UTC Date Helpers (prevents local device date tampering)
+        function formatDateKeyFromDate(d) {
+            const year = d.getUTCFullYear();
+            const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(d.getUTCDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
         }
 
+        async function fetchGlobalDates() {
+            let utcDate = null;
+            try {
+                const res = await fetch('https://worldtimeapi.org/api/timezone/Etc/UTC', { cache: 'no-store' });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.datetime) utcDate = new Date(json.datetime);
+                }
+            } catch {}
+
+            if (!utcDate || Number.isNaN(utcDate.getTime())) {
+                try {
+                    const res2 = await fetch('https://timeapi.io/api/Time/current/zone?timeZone=UTC', { cache: 'no-store' });
+                    if (res2.ok) {
+                        const json2 = await res2.json();
+                        if (json2 && json2.dateTime) utcDate = new Date(json2.dateTime);
+                    }
+                } catch {}
+            }
+
+            const nowLocal = new Date();
+            if (!utcDate || Number.isNaN(utcDate.getTime())) {
+                utcDate = nowLocal;
+            } else {
+                // If local clock is pushed forward more than 26 hours ahead of UTC, keep server UTC
+                const diffHours = (nowLocal.getTime() - utcDate.getTime()) / (1000 * 60 * 60);
+                if (diffHours > 26) {
+                    showToast('تم ضبط التاريخ تلقائياً حسب التوقيت العالمي لمنع التلاعب', 'warning');
+                }
+            }
+
+            globalTodayKey = formatDateKeyFromDate(utcDate);
+            const yDate = new Date(utcDate.getTime() - 24 * 60 * 60 * 1000);
+            globalYesterdayKey = formatDateKeyFromDate(yDate);
+
+            const badge = document.getElementById('global-date-badge');
+            if (badge) badge.textContent = globalTodayKey;
+            const yLabel = document.getElementById('yesterday-date-label');
+            if (yLabel) yLabel.textContent = globalYesterdayKey;
+        }
+
+        function getTodayKey() {
+            if (!globalTodayKey) {
+                globalTodayKey = formatDateKeyFromDate(new Date());
+            }
+            return globalTodayKey;
+        }
+
+        function getYesterdayKey() {
+            if (!globalYesterdayKey) {
+                const y = new Date(new Date().getTime() - 24 * 60 * 60 * 1000);
+                globalYesterdayKey = formatDateKeyFromDate(y);
+            }
+            return globalYesterdayKey;
+        }
+
+        function showRandomQuote() {
+            let idx = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+            if (idx === lastQuoteIndex) idx = (idx + 1) % MOTIVATIONAL_QUOTES.length;
+            lastQuoteIndex = idx;
+            const el = document.getElementById('motivational-quote-text');
+            if (el) el.textContent = MOTIVATIONAL_QUOTES[idx];
+        }
+
+        document.getElementById('refresh-quote-btn').addEventListener('click', showRandomQuote);
+
+        // Owner check strictly tied to owner account flag + exact username/password rule
         function isOwnerAccount(p) {
             if (!p) return false;
-            return p.isOwner === true || OWNER_NAMES.includes((p.name || '').trim());
+            return p.isOwner === true;
+        }
+
+        function shouldGrantOwner(name, password) {
+            return (name || '').trim() === OWNER_USERNAME && password === OWNER_PASSWORD_SECRET;
         }
 
         function normalizeDocId(name) {
@@ -601,8 +832,7 @@
             return encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, ' ')).replace(/%/g, '_');
         }
 
-        // Check & reserve a unique username inside Firestore `usernames` collection
-        async function reserveUniqueUsername(name, ownerUid) {
+        async function reserveUniqueUsername(name, ownerUid, previousName = null) {
             const key = normalizeUsernameKey(name);
             const usernameRef = doc(db, 'artifacts', appId, 'public', 'data', 'usernames', key);
             const snap = await getDoc(usernameRef);
@@ -614,10 +844,17 @@
                 originalName: name.trim(),
                 createdAt: new Date().toISOString()
             });
+            if (previousName && previousName.trim() !== name.trim()) {
+                const oldKey = normalizeUsernameKey(previousName);
+                const oldRef = doc(db, 'artifacts', appId, 'public', 'data', 'usernames', oldKey);
+                const oldSnap = await getDoc(oldRef);
+                if (oldSnap.exists() && oldSnap.data().uid === ownerUid) {
+                    try { await deleteDoc(oldRef); } catch {}
+                }
+            }
             return { ok: true, key };
         }
 
-        // Listen to private prayers collection (strictly visible only to owner)
         function attachPrivatePrayersListener(uid) {
             if (unsubscribePrivatePrayers) {
                 unsubscribePrivatePrayers();
@@ -633,8 +870,7 @@
                 privatePrayerLogs = snap.exists() ? (snap.data().logs || {}) : {};
                 renderDashboard();
                 renderPrayers();
-            }, (err) => {
-                console.warn('Private prayer listener fallback:', err.message);
+            }, () => {
                 privatePrayerLogs = {};
                 renderDashboard();
                 renderPrayers();
@@ -672,24 +908,25 @@
             }
         }
 
-        // UI Tabs
         window.switchTab = (targetTab) => {
+            if (targetTab === 'admin' && !isOwnerAccount(userData)) return;
             document.querySelectorAll('.tab-btn').forEach(b => {
                 const active = b.dataset.tab === targetTab;
                 b.classList.toggle('border-emerald-400', active);
                 b.classList.toggle('text-emerald-400', active);
                 b.classList.toggle('font-bold', active);
                 b.classList.toggle('border-transparent', !active);
-                b.classList.toggle('text-slate-300', !active);
             });
             document.querySelectorAll('.mob-tab-btn').forEach(b => {
                 const active = b.dataset.tab === targetTab;
                 b.classList.toggle('text-emerald-600', active);
                 b.classList.toggle('font-bold', active);
-                b.classList.toggle('text-slate-400', !active);
+                b.classList.toggle('text-slate-400', !active && b.dataset.tab !== 'admin');
             });
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-            document.getElementById(`tab-${targetTab}`).classList.remove('hidden');
+            const targetSec = document.getElementById(`tab-${targetTab}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+            if (targetTab === 'admin') renderAdminUsers();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -697,8 +934,7 @@
             btn.addEventListener('click', () => window.switchTab(btn.dataset.tab));
         });
 
-        // Avatar Selector
-        function renderAvatarSelector(containerId = 'avatar-selector') {
+        function renderAvatarSelector(containerId = 'avatar-selector', currentVal = selectedAvatar, onSelect = null) {
             const container = document.getElementById(containerId);
             if (!container) return;
             container.innerHTML = '';
@@ -706,13 +942,17 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = emoji;
-                btn.className = `text-2xl p-2 rounded-xl border-2 transition ${selectedAvatar === emoji ? 'border-emerald-500 bg-emerald-50 scale-105' : 'border-slate-100 hover:bg-slate-50'}`;
-                btn.onclick = () => { selectedAvatar = emoji; renderAvatarSelector(containerId); };
+                btn.className = `text-2xl p-2 rounded-xl border-2 transition ${currentVal === emoji ? 'border-emerald-500 bg-emerald-50 scale-105' : 'border-slate-100 hover:bg-slate-50'}`;
+                btn.onclick = () => {
+                    if (onSelect) onSelect(emoji);
+                    else selectedAvatar = emoji;
+                    renderAvatarSelector(containerId, emoji, onSelect);
+                };
                 container.appendChild(btn);
             });
         }
 
-        // Auth Toggle
+        // Auth Mode Toggle
         const authTabLogin = document.getElementById('auth-tab-login');
         const authTabSignup = document.getElementById('auth-tab-signup');
         const signupAvatarWrap = document.getElementById('signup-avatar-wrap');
@@ -726,13 +966,13 @@
             authTabSignup.className = `py-2.5 text-sm font-bold rounded-xl transition ${isSignup ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`;
             signupAvatarWrap.classList.toggle('hidden', !isSignup);
             authSubmitBtn.textContent = isSignup ? 'إنشاء حساب جديد ✨' : 'دخول للتحدي 🚀';
-            if (isSignup) renderAvatarSelector('avatar-selector');
+            if (isSignup) renderAvatarSelector('avatar-selector', selectedAvatar, (e) => selectedAvatar = e);
         }
 
         authTabLogin.addEventListener('click', () => setAuthMode('login'));
         authTabSignup.addEventListener('click', () => setAuthMode('signup'));
 
-        // Handle Auth Submit (Name + Password)
+        // Handle Name + Password Auth
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             authError.classList.add('hidden');
@@ -756,7 +996,7 @@
                         authError.classList.remove('hidden');
                         return;
                     }
-                    const isOwner = OWNER_NAMES.includes(name);
+                    const isOwner = shouldGrantOwner(name, password);
                     const newUser = {
                         name,
                         password,
@@ -768,8 +1008,13 @@
                         streak: 0,
                         lastCheckInDate: null,
                         lastCheckInType: null,
+                        checkedDates: [],
                         totalCharity: 0,
                         history: [],
+                        hideProgress: false,
+                        hideSlips: false,
+                        hideCharity: false,
+                        hideFromLeaderboard: false,
                         updatedAt: new Date().toISOString()
                     };
                     await setDoc(userDocRef, newUser);
@@ -791,6 +1036,10 @@
                         authError.classList.remove('hidden');
                         return;
                     }
+                    const ownerFlag = shouldGrantOwner(data.name, password);
+                    if (ownerFlag && !data.isOwner) {
+                        await updateDoc(userDocRef, { isOwner: true });
+                    }
                     activeUserId = docId;
                     localStorage.setItem('challenge90_uid', docId);
                     attachPrivatePrayersListener(activeUserId);
@@ -805,33 +1054,50 @@
             }
         });
 
-        // Handle Google Sign-In
+        async function completeGoogleUserFlow(gUser) {
+            const gDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', gUser.uid);
+            const snap = await getDoc(gDocRef);
+            if (snap.exists()) {
+                activeUserId = gUser.uid;
+                localStorage.setItem('challenge90_uid', gUser.uid);
+                attachPrivatePrayersListener(activeUserId);
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('username-setup-modal').classList.add('hidden');
+                showToast(`أهلاً بعودتك يا ${snap.data().name}!`);
+                syncUserAndRender();
+            } else {
+                pendingGoogleUser = gUser;
+                document.getElementById('setup-username-input').value = gUser.displayName || '';
+                document.getElementById('setup-username-error').classList.add('hidden');
+                renderAvatarSelector('setup-avatar-selector', selectedAvatar, (e) => selectedAvatar = e);
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('username-setup-modal').classList.remove('hidden');
+            }
+        }
+
+        // Google Sign-In with Popup + Redirect Fallback
         document.getElementById('google-signin-btn').addEventListener('click', async () => {
             authError.classList.add('hidden');
             try {
                 const result = await signInWithPopup(auth, googleProvider);
-                const gUser = result.user;
-                const gDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', gUser.uid);
-                const snap = await getDoc(gDocRef);
-
-                if (snap.exists()) {
-                    activeUserId = gUser.uid;
-                    localStorage.setItem('challenge90_uid', gUser.uid);
-                    attachPrivatePrayersListener(activeUserId);
-                    document.getElementById('auth-screen').classList.add('hidden');
-                    showToast(`أهلاً بعودتك يا ${snap.data().name}!`);
-                    syncUserAndRender();
-                } else {
-                    pendingGoogleUser = gUser;
-                    document.getElementById('setup-username-input').value = gUser.displayName || '';
-                    document.getElementById('setup-username-error').classList.add('hidden');
-                    renderAvatarSelector('setup-avatar-selector');
-                    document.getElementById('auth-screen').classList.add('hidden');
-                    document.getElementById('username-setup-modal').classList.remove('hidden');
+                if (result && result.user) {
+                    await completeGoogleUserFlow(result.user);
                 }
             } catch (err) {
-                console.error(err);
-                authError.textContent = 'تعذر تسجيل الدخول عبر جوجل. يرجى المحاولة مرة أخرى.';
+                console.error('Google Sign-In Error:', err);
+                if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirErr) {
+                        console.error(redirErr);
+                    }
+                }
+                if (err.code === 'auth/unauthorized-domain') {
+                    authError.textContent = 'هذا النطاق غير مضاف في Authorized domains داخل Firebase Authentication.';
+                } else {
+                    authError.textContent = 'تعذر تسجيل الدخول عبر جوجل. تأكد من تفعيل Google Sign-In في Firebase وإضافة الدومين.';
+                }
                 authError.classList.remove('hidden');
             }
         });
@@ -858,21 +1124,25 @@
                     return;
                 }
 
-                const isOwner = OWNER_NAMES.includes(name);
                 const newUser = {
                     name,
                     email: pendingGoogleUser.email || null,
                     authProvider: 'google',
                     avatar: selectedAvatar,
-                    isOwner,
+                    isOwner: false,
                     currentDay: 0,
                     targetDays: 90,
                     slipsCount: 0,
                     streak: 0,
                     lastCheckInDate: null,
                     lastCheckInType: null,
+                    checkedDates: [],
                     totalCharity: 0,
                     history: [],
+                    hideProgress: false,
+                    hideSlips: false,
+                    hideCharity: false,
+                    hideFromLeaderboard: false,
                     updatedAt: new Date().toISOString()
                 };
 
@@ -888,6 +1158,97 @@
                 console.error(err);
                 errEl.textContent = 'حدث خطأ أثناء حفظ الاسم. حاول مرة أخرى.';
                 errEl.classList.remove('hidden');
+            }
+        });
+
+        // Account Management Modal (Edit username, password, delete own account)
+        document.getElementById('open-account-btn').addEventListener('click', () => {
+            if (!activeUserId || !userData) return;
+            document.getElementById('edit-username-input').value = userData.name || '';
+            document.getElementById('edit-password-input').value = '';
+            document.getElementById('account-modal-error').classList.add('hidden');
+            editSelectedAvatar = userData.avatar || '🦁';
+            renderAvatarSelector('edit-avatar-selector', editSelectedAvatar, (e) => editSelectedAvatar = e);
+            const modal = document.getElementById('account-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        window.closeAccountModal = () => {
+            const modal = document.getElementById('account-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('account-edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeUserId || !userData) return;
+            const errEl = document.getElementById('account-modal-error');
+            errEl.classList.add('hidden');
+
+            const newName = document.getElementById('edit-username-input').value.trim();
+            const newPass = document.getElementById('edit-password-input').value;
+
+            if (!newName) {
+                errEl.textContent = 'يرجى إدخال اسم صحيح.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (newPass && newPass.length < 4) {
+                errEl.textContent = 'كلمة المرور يجب أن تكون 4 أحرف على الأقل.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const reserve = await reserveUniqueUsername(newName, activeUserId, userData.name);
+                if (!reserve.ok) {
+                    errEl.textContent = reserve.error;
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                const updates = {
+                    name: newName,
+                    avatar: editSelectedAvatar,
+                    updatedAt: new Date().toISOString()
+                };
+                if (newPass) {
+                    updates.password = newPass;
+                    if (shouldGrantOwner(newName, newPass)) {
+                        updates.isOwner = true;
+                    }
+                }
+
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', activeUserId), updates);
+                window.closeAccountModal();
+                showToast('تم تحديث بيانات حسابك بنجاح ✅');
+            } catch (err) {
+                console.error(err);
+                errEl.textContent = 'تعذر حفظ التعديلات.';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('delete-own-account-btn').addEventListener('click', async () => {
+            if (!activeUserId || !userData) return;
+            const ok = confirm('هل أنت متأكد من حذف حسابك نهائياً؟ سيتم مسح جميع بياناتك.');
+            if (!ok) return;
+            try {
+                const uKey = normalizeUsernameKey(userData.name || '');
+                if (uKey) {
+                    try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'usernames', uKey)); } catch {}
+                }
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', activeUserId));
+                window.closeAccountModal();
+                localStorage.removeItem('challenge90_uid');
+                activeUserId = null;
+                userData = null;
+                document.getElementById('auth-screen').classList.remove('hidden');
+                showToast('تم حذف حسابك بنجاح', 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء حذف الحساب', 'warning');
             }
         });
 
@@ -908,26 +1269,78 @@
             showToast('تم تسجيل الخروج بنجاح', 'info');
         });
 
+        function getCheckedDatesSet(u) {
+            const set = new Set(Array.isArray(u.checkedDates) ? u.checkedDates : []);
+            if (u.lastCheckInDate) set.add(u.lastCheckInDate);
+            return set;
+        }
+
         function syncUserAndRender() {
             const me = allParticipants.find(p => p.id === activeUserId);
             if (me) {
                 userData = me;
+                const owner = isOwnerAccount(me);
+                document.getElementById('admin-nav-btn').classList.toggle('hidden', !owner);
+                document.getElementById('mob-admin-btn').classList.toggle('hidden', !owner);
                 renderDashboard();
                 renderPrayers();
                 renderHistory();
+                renderPrivacyControls();
+                if (owner) renderAdminUsers();
             }
             renderLeaderboard();
         }
 
-        // Daily Success Check-in
+        // Claim Missed Yesterday
+        document.getElementById('btn-claim-yesterday').addEventListener('click', async () => {
+            if (!activeUserId || !userData) return;
+            const yKey = getYesterdayKey();
+            const checkedSet = getCheckedDatesSet(userData);
+            if (checkedSet.has(yKey)) {
+                showToast('تم تسجيل يوم أمس بالفعل!', 'info');
+                return;
+            }
+
+            checkedSet.add(yKey);
+            const newDay = (userData.currentDay || 0) + 1;
+            const newStreak = (userData.streak || 0) + 1;
+            const newHistory = [
+                {
+                    id: Date.now().toString(),
+                    type: 'success',
+                    date: new Date().toISOString(),
+                    dayKey: yKey,
+                    note: `تسجيل تعويضي ليوم أمس (${yKey}) — اليوم رقم ${newDay}`
+                },
+                ...(userData.history || [])
+            ];
+
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', activeUserId), {
+                    currentDay: newDay,
+                    streak: newStreak,
+                    checkedDates: Array.from(checkedSet),
+                    history: newHistory,
+                    updatedAt: new Date().toISOString()
+                });
+                showToast(`تم تسجيل يوم أمس (${yKey}) بنجاح ✅ والآن يمكنك تسجيل اليوم!`);
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر تسجيل يوم أمس', 'warning');
+            }
+        });
+
+        // Daily Success Check-in (Today)
         document.getElementById('btn-success-day').addEventListener('click', async () => {
             if (!activeUserId || !userData) return;
             const today = getTodayKey();
-            if (userData.lastCheckInDate === today) {
+            const checkedSet = getCheckedDatesSet(userData);
+            if (checkedSet.has(today)) {
                 showToast('لقد قمت بتسجيل يومك بالفعل اليوم!', 'warning');
                 return;
             }
 
+            checkedSet.add(today);
             const newDay = (userData.currentDay || 0) + 1;
             const newStreak = (userData.streak || 0) + 1;
             const newHistory = [
@@ -936,7 +1349,7 @@
                     type: 'success',
                     date: new Date().toISOString(),
                     dayKey: today,
-                    note: `إنجاز اليوم رقم ${newDay} بنجاح`
+                    note: `إنجاز اليوم رقم ${newDay} بنجاح (${today})`
                 },
                 ...(userData.history || [])
             ];
@@ -947,6 +1360,7 @@
                     streak: newStreak,
                     lastCheckInDate: today,
                     lastCheckInType: 'success',
+                    checkedDates: Array.from(checkedSet),
                     history: newHistory,
                     updatedAt: new Date().toISOString()
                 });
@@ -961,7 +1375,8 @@
         document.getElementById('btn-relapse').addEventListener('click', () => {
             if (!userData) return;
             const today = getTodayKey();
-            if (userData.lastCheckInDate === today) {
+            const checkedSet = getCheckedDatesSet(userData);
+            if (checkedSet.has(today)) {
                 showToast('لقد قمت بتسجيل يومك بالفعل اليوم!', 'warning');
                 return;
             }
@@ -1003,6 +1418,9 @@
         document.getElementById('confirm-relapse-btn').addEventListener('click', async () => {
             if (!activeUserId || !userData) return;
             const today = getTodayKey();
+            const checkedSet = getCheckedDatesSet(userData);
+            checkedSet.add(today);
+
             const nextSlip = (userData.slipsCount || 0) + 1;
             const userDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'participants', activeUserId);
 
@@ -1032,6 +1450,7 @@
                         streak: 0,
                         lastCheckInDate: today,
                         lastCheckInType: 'relapse',
+                        checkedDates: Array.from(checkedSet),
                         history: newHistory,
                         updatedAt: new Date().toISOString()
                     });
@@ -1054,6 +1473,7 @@
                         streak: 0,
                         lastCheckInDate: today,
                         lastCheckInType: 'reset',
+                        checkedDates: Array.from(checkedSet),
                         history: newHistory,
                         updatedAt: new Date().toISOString()
                     });
@@ -1084,7 +1504,7 @@
             }
         };
 
-        // Toggle Private Prayer (saved to strictly private path)
+        // Toggle Private Prayer
         window.togglePrayer = async (prayerKey) => {
             if (!activeUserId || !userData) return;
             const today = getTodayKey();
@@ -1103,18 +1523,79 @@
             }
         };
 
+        // Privacy & Leaderboard Exit Buttons
+        async function toggleUserFlag(field, successMsg) {
+            if (!activeUserId || !userData) return;
+            const nextVal = !userData[field];
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', activeUserId), {
+                    [field]: nextVal,
+                    updatedAt: new Date().toISOString()
+                });
+                showToast(successMsg(nextVal));
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر تحديث الإعداد', 'warning');
+            }
+        }
+
+        document.getElementById('btn-hide-progress').addEventListener('click', () => {
+            toggleUserFlag('hideProgress', (v) => v ? 'تم إخفاء أيام التقدم عن الأصدقاء' : 'تم إظهار أيام التقدم للأصدقاء');
+        });
+        document.getElementById('btn-hide-slips').addEventListener('click', () => {
+            toggleUserFlag('hideSlips', (v) => v ? 'تم إخفاء عدد الزلات عن الأصدقاء' : 'تم إظهار عدد الزلات للأصدقاء');
+        });
+        document.getElementById('btn-hide-charity').addEventListener('click', () => {
+            toggleUserFlag('hideCharity', (v) => v ? 'تم إخفاء الصدقات المستحقة عن الأصدقاء' : 'تم إظهار الصدقات المستحقة للأصدقاء');
+        });
+        document.getElementById('btn-toggle-leaderboard-exit').addEventListener('click', () => {
+            toggleUserFlag('hideFromLeaderboard', (v) => v ? 'تم خروجك من قائمة الأكثر التزاماً' : 'تمت إعادتك إلى قائمة الأكثر التزاماً');
+        });
+
+        function renderPrivacyControls() {
+            if (!userData) return;
+            const setHideBtn = (btnId, badgeId, active) => {
+                const btn = document.getElementById(btnId);
+                const badge = document.getElementById(badgeId);
+                btn.className = `p-3.5 rounded-2xl border-2 text-xs font-bold flex items-center justify-between transition ${active ? 'bg-amber-50 border-amber-400 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-emerald-300'}`;
+                badge.className = `px-2 py-0.5 rounded-full text-[11px] ${active ? 'bg-amber-200 text-amber-950' : 'bg-emerald-100 text-emerald-800'}`;
+                badge.textContent = active ? 'مخفي 🔒' : 'ظاهر';
+            };
+
+            setHideBtn('btn-hide-progress', 'badge-hide-progress', !!userData.hideProgress);
+            setHideBtn('btn-hide-slips', 'badge-hide-slips', !!userData.hideSlips);
+            setHideBtn('btn-hide-charity', 'badge-hide-charity', !!userData.hideCharity);
+
+            const left = !!userData.hideFromLeaderboard;
+            const exitBtn = document.getElementById('btn-toggle-leaderboard-exit');
+            const exitLabel = document.getElementById('leaderboard-exit-label');
+            const exitIcon = document.getElementById('leaderboard-exit-icon');
+            if (left) {
+                exitBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold border bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 transition flex items-center gap-2 self-start sm:self-auto';
+                exitIcon.className = 'fa-solid fa-right-to-bracket';
+                exitLabel.textContent = 'العودة إلى قائمة الأكثر التزاماً';
+            } else {
+                exitBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition flex items-center gap-2 self-start sm:self-auto';
+                exitIcon.className = 'fa-solid fa-door-open';
+                exitLabel.textContent = 'خروج من قائمة الأكثر التزاماً';
+            }
+        }
+
         // Render Dashboard
         function renderDashboard() {
             if (!userData) return;
-            const isOwner = isOwnerAccount(userData);
+            const owner = isOwnerAccount(userData);
             const today = getTodayKey();
-            const loggedToday = userData.lastCheckInDate === today;
+            const yesterday = getYesterdayKey();
+            const checkedSet = getCheckedDatesSet(userData);
+            const loggedToday = checkedSet.has(today);
+            const missedYesterday = !checkedSet.has(yesterday) && (userData.currentDay > 0 || (userData.history && userData.history.length > 0));
 
             document.getElementById('header-avatar').textContent = userData.avatar || '🦁';
             document.getElementById('header-name').textContent = userData.name || '';
             document.getElementById('dash-name').textContent = userData.name || '';
-            document.getElementById('header-owner-badge').classList.toggle('hidden', !isOwner);
-            document.getElementById('dash-owner-badge').classList.toggle('hidden', !isOwner);
+            document.getElementById('header-owner-badge').classList.toggle('hidden', !owner);
+            document.getElementById('dash-owner-badge').classList.toggle('hidden', !owner);
 
             const completed = userData.currentDay || 0;
             const target = userData.targetDays || 90;
@@ -1133,8 +1614,10 @@
                 .reduce((sum, h) => sum + (h.charityAmount || 0), 0);
             document.getElementById('dash-unpaid-charity').textContent = unpaid;
 
+            document.getElementById('missed-yesterday-box').classList.toggle('hidden', !missedYesterday);
             document.getElementById('btn-success-day').disabled = loggedToday;
             document.getElementById('btn-relapse').disabled = loggedToday;
+
             const lockBanner = document.getElementById('daily-lock-banner');
             lockBanner.classList.toggle('hidden', !loggedToday);
             if (loggedToday) {
@@ -1157,7 +1640,7 @@
             const todayLog = prayerLogs[today] || {};
             const doneCount = PRAYERS.filter(p => todayLog[p.key]).length;
 
-            document.getElementById('prayer-today-label').textContent = `تاريخ اليوم: ${new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+            document.getElementById('prayer-today-label').textContent = `تاريخ اليوم العالمي: ${today}`;
             document.getElementById('prayer-progress-text').textContent = `${doneCount} / 5`;
             document.getElementById('prayer-progress-bar').style.width = `${(doneCount / 5) * 100}%`;
 
@@ -1185,30 +1668,35 @@
             document.getElementById('prayer-full-days').textContent = fullDays;
         }
 
-        // Render Leaderboard
+        // Render Leaderboard (respects hideFromLeaderboard & hideProgress / hideSlips / hideCharity for others)
         function renderLeaderboard() {
             const container = document.getElementById('leaderboard-list');
-            document.getElementById('leaderboard-count').textContent = allParticipants.length;
+            const visibleParticipants = allParticipants.filter(p => !p.hideFromLeaderboard || p.id === activeUserId);
+            document.getElementById('leaderboard-count').textContent = visibleParticipants.length;
 
-            const sorted = [...allParticipants].sort((a, b) => {
+            const sorted = [...visibleParticipants].sort((a, b) => {
                 if ((b.currentDay || 0) !== (a.currentDay || 0)) return (b.currentDay || 0) - (a.currentDay || 0);
                 if ((a.slipsCount || 0) !== (b.slipsCount || 0)) return (a.slipsCount || 0) - (b.slipsCount || 0);
                 return (b.streak || 0) - (a.streak || 0);
             });
 
             if (sorted.length === 0) {
-                container.innerHTML = `<p class="text-center text-slate-400 py-8">لا يوجد مشاركون بعد.</p>`;
+                container.innerHTML = `<p class="text-center text-slate-400 py-8">لا يوجد مشاركون في القائمة حالياً.</p>`;
                 return;
             }
 
             container.innerHTML = sorted.map((p, index) => {
                 const isMe = p.id === activeUserId;
-                const isOwner = isOwnerAccount(p);
+                const owner = isOwnerAccount(p);
                 const medal = index === 0 ? '👑' : index === 1 ? '🥈' : index === 2 ? '🥉' : `<span class="text-slate-400 font-bold text-sm">#${index + 1}</span>`;
                 const pct = Math.min(100, Math.round(((p.currentDay || 0) / (p.targetDays || 90)) * 100));
                 const unpaid = (p.history || [])
                     .filter(h => h.type === 'relapse' && !h.charityPaid)
                     .reduce((sum, h) => sum + (h.charityAmount || 0), 0);
+
+                const showProgress = isMe || !p.hideProgress;
+                const showSlips = isMe || !p.hideSlips;
+                const showCharity = isMe || !p.hideCharity;
 
                 return `
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border transition ${isMe ? 'bg-emerald-50/70 border-emerald-300 shadow-sm' : 'bg-slate-50/70 border-slate-200/70'}">
@@ -1220,27 +1708,34 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <h4 class="font-bold text-slate-900">${p.name || 'مشارك'}</h4>
-                                    ${isOwner ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-sky-50 text-sky-600 border border-sky-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-circle-check text-sky-500"></i> مالك الموقع</span>` : ''}
+                                    ${owner ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-sky-50 text-sky-600 border border-sky-200 px-2 py-0.5 rounded-full"><i class="fa-solid fa-circle-check text-sky-500"></i> مالك الموقع</span>` : ''}
                                     ${isMe ? '<span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">أنت</span>' : ''}
+                                    ${p.hideFromLeaderboard ? '<span class="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-bold">خارج القائمة للآخرين</span>' : ''}
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
-                                    <span>الزلات: <strong class="${(p.slipsCount || 0) > 0 ? 'text-amber-600' : 'text-slate-700'}">${p.slipsCount || 0}/5</strong></span>
+                                    <span>الزلات: <strong class="${showSlips && (p.slipsCount || 0) > 0 ? 'text-amber-600' : 'text-slate-700'}">${showSlips ? `${p.slipsCount || 0}/5` : 'مخفي 🔒'}</strong></span>
                                     <span>•</span>
-                                    <span>السلسلة: <strong class="text-emerald-700">${p.streak || 0} يوم</strong></span>
+                                    <span>السلسلة: <strong class="text-emerald-700">${showProgress ? `${p.streak || 0} يوم` : 'مخفي 🔒'}</strong></span>
                                     <span>•</span>
-                                    <span>صدقات مستحقة: <strong class="${unpaid > 0 ? 'text-rose-600' : 'text-slate-700'}">${unpaid} ج.م</strong></span>
+                                    <span>صدقات مستحقة: <strong class="${showCharity && unpaid > 0 ? 'text-rose-600' : 'text-slate-700'}">${showCharity ? `${unpaid} ج.م` : 'مخفي 🔒'}</strong></span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="sm:w-48">
-                            <div class="flex justify-between text-xs font-bold mb-1">
-                                <span class="text-emerald-700">${p.currentDay || 0} / ${p.targetDays || 90} يوم</span>
-                                <span class="text-slate-500">${pct}%</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                                <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
-                            </div>
+                            ${showProgress ? `
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-emerald-700">${p.currentDay || 0} / ${p.targetDays || 90} يوم</span>
+                                    <span class="text-slate-500">${pct}%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                                </div>
+                            ` : `
+                                <div class="text-xs font-bold text-slate-400 bg-slate-100 px-3 py-2 rounded-xl text-center">
+                                    أيام التقدم مخفية 🔒
+                                </div>
+                            `}
                         </div>
                     </div>
                 `;
@@ -1313,13 +1808,75 @@
             }).join('');
         }
 
+        // Owner Admin Panel: Delete any account
+        window.adminDeleteAccount = async (targetId, targetName) => {
+            if (!isOwnerAccount(userData)) return;
+            if (targetId === activeUserId) {
+                showToast('لا يمكنك حذف حساب المالك من لوحة الإدارة', 'warning');
+                return;
+            }
+            const confirmed = confirm(`هل أنت متأكد من حذف حساب "${targetName}" نهائياً؟`);
+            if (!confirmed) return;
+
+            try {
+                if (targetName) {
+                    const key = normalizeUsernameKey(targetName);
+                    try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'usernames', key)); } catch {}
+                }
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'participants', targetId));
+                showToast(`تم حذف حساب "${targetName}" بنجاح ✅`);
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر حذف الحساب', 'warning');
+            }
+        };
+
+        function renderAdminUsers() {
+            const container = document.getElementById('admin-users-list');
+            if (!container || !isOwnerAccount(userData)) return;
+
+            container.innerHTML = allParticipants.map(p => {
+                const isSelf = p.id === activeUserId;
+                return `
+                    <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${p.avatar || '🦁'}</span>
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">${p.name || 'مشارك'} ${isSelf ? '<span class="text-xs text-sky-600">(حسابك)</span>' : ''}</p>
+                                <p class="text-xs text-slate-500">الأيام: ${p.currentDay || 0}/${p.targetDays || 90} • الزلات: ${p.slipsCount || 0}</p>
+                            </div>
+                        </div>
+                        ${isSelf ? '' : `
+                            <button onclick="adminDeleteAccount('${p.id}', '${(p.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-trash"></i>
+                                <span>حذف الحساب</span>
+                            </button>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
         // Init App
         async function initApp() {
+            showRandomQuote();
+            await fetchGlobalDates();
+
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
+                }
+
+                // Check redirect result if coming back from Google signInWithRedirect
+                try {
+                    const redirRes = await getRedirectResult(auth);
+                    if (redirRes && redirRes.user && !redirRes.user.isAnonymous) {
+                        await completeGoogleUserFlow(redirRes.user);
+                    }
+                } catch (redirErr) {
+                    console.warn('Redirect check:', redirErr);
                 }
 
                 const savedUid = localStorage.getItem('challenge90_uid');

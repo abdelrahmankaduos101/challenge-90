@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تحدي الـ 90 يوم | معاً للتعافي</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="shortcut icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -772,7 +777,6 @@
             if (!utcDate || Number.isNaN(utcDate.getTime())) {
                 utcDate = nowLocal;
             } else {
-                // If local clock is pushed forward more than 26 hours ahead of UTC, keep server UTC
                 const diffHours = (nowLocal.getTime() - utcDate.getTime()) / (1000 * 60 * 60);
                 if (diffHours > 26) {
                     showToast('تم ضبط التاريخ تلقائياً حسب التوقيت العالمي لمنع التلاعب', 'warning');
@@ -814,7 +818,6 @@
 
         document.getElementById('refresh-quote-btn').addEventListener('click', showRandomQuote);
 
-        // Owner check strictly tied to owner account flag + exact username/password rule
         function isOwnerAccount(p) {
             if (!p) return false;
             return p.isOwner === true;
@@ -952,7 +955,6 @@
             });
         }
 
-        // Auth Mode Toggle
         const authTabLogin = document.getElementById('auth-tab-login');
         const authTabSignup = document.getElementById('auth-tab-signup');
         const signupAvatarWrap = document.getElementById('signup-avatar-wrap');
@@ -972,7 +974,6 @@
         authTabLogin.addEventListener('click', () => setAuthMode('login'));
         authTabSignup.addEventListener('click', () => setAuthMode('signup'));
 
-        // Handle Name + Password Auth
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             authError.classList.add('hidden');
@@ -1075,7 +1076,6 @@
             }
         }
 
-        // Google Sign-In with Popup + Redirect Fallback
         document.getElementById('google-signin-btn').addEventListener('click', async () => {
             authError.classList.add('hidden');
             try {
@@ -1102,7 +1102,6 @@
             }
         });
 
-        // Save Unique Username for First-Time Google Sign-In
         document.getElementById('username-setup-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!pendingGoogleUser) return;
@@ -1161,7 +1160,6 @@
             }
         });
 
-        // Account Management Modal (Edit username, password, delete own account)
         document.getElementById('open-account-btn').addEventListener('click', () => {
             if (!activeUserId || !userData) return;
             document.getElementById('edit-username-input').value = userData.name || '';
@@ -1252,7 +1250,6 @@
             }
         });
 
-        // Logout
         document.getElementById('logout-btn').addEventListener('click', async () => {
             localStorage.removeItem('challenge90_uid');
             activeUserId = null;
@@ -1291,7 +1288,6 @@
             renderLeaderboard();
         }
 
-        // Claim Missed Yesterday
         document.getElementById('btn-claim-yesterday').addEventListener('click', async () => {
             if (!activeUserId || !userData) return;
             const yKey = getYesterdayKey();
@@ -1330,7 +1326,6 @@
             }
         });
 
-        // Daily Success Check-in (Today)
         document.getElementById('btn-success-day').addEventListener('click', async () => {
             if (!activeUserId || !userData) return;
             const today = getTodayKey();
@@ -1371,7 +1366,6 @@
             }
         });
 
-        // Open Relapse Modal
         document.getElementById('btn-relapse').addEventListener('click', () => {
             if (!userData) return;
             const today = getTodayKey();
@@ -1414,7 +1408,6 @@
             modal.classList.remove('flex');
         };
 
-        // Confirm Relapse
         document.getElementById('confirm-relapse-btn').addEventListener('click', async () => {
             if (!activeUserId || !userData) return;
             const today = getTodayKey();
@@ -1486,7 +1479,6 @@
             }
         });
 
-        // Toggle Charity Paid
         window.toggleCharityPaid = async (entryId) => {
             if (!activeUserId || !userData) return;
             const updatedHistory = (userData.history || []).map(item =>
@@ -1504,7 +1496,6 @@
             }
         };
 
-        // Toggle Private Prayer
         window.togglePrayer = async (prayerKey) => {
             if (!activeUserId || !userData) return;
             const today = getTodayKey();
@@ -1523,7 +1514,6 @@
             }
         };
 
-        // Privacy & Leaderboard Exit Buttons
         async function toggleUserFlag(field, successMsg) {
             if (!activeUserId || !userData) return;
             const nextVal = !userData[field];
@@ -1581,7 +1571,6 @@
             }
         }
 
-        // Render Dashboard
         function renderDashboard() {
             if (!userData) return;
             const owner = isOwnerAccount(userData);
@@ -1632,7 +1621,6 @@
             document.getElementById('dash-prayer-count').textContent = count;
         }
 
-        // Render Private Prayers
         function renderPrayers() {
             if (!userData) return;
             const today = getTodayKey();
@@ -1668,7 +1656,6 @@
             document.getElementById('prayer-full-days').textContent = fullDays;
         }
 
-        // Render Leaderboard (respects hideFromLeaderboard & hideProgress / hideSlips / hideCharity for others)
         function renderLeaderboard() {
             const container = document.getElementById('leaderboard-list');
             const visibleParticipants = allParticipants.filter(p => !p.hideFromLeaderboard || p.id === activeUserId);
@@ -1742,7 +1729,6 @@
             }).join('');
         }
 
-        // Render History
         function renderHistory() {
             const container = document.getElementById('history-list');
             const history = (userData && userData.history) ? userData.history : [];
@@ -1808,7 +1794,6 @@
             }).join('');
         }
 
-        // Owner Admin Panel: Delete any account
         window.adminDeleteAccount = async (targetId, targetName) => {
             if (!isOwnerAccount(userData)) return;
             if (targetId === activeUserId) {
@@ -1857,7 +1842,6 @@
             }).join('');
         }
 
-        // Init App
         async function initApp() {
             showRandomQuote();
             await fetchGlobalDates();
@@ -1869,7 +1853,6 @@
                     await signInAnonymously(auth);
                 }
 
-                // Check redirect result if coming back from Google signInWithRedirect
                 try {
                     const redirRes = await getRedirectResult(auth);
                     if (redirRes && redirRes.user && !redirRes.user.isAnonymous) {

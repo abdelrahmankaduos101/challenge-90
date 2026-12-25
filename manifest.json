@@ -1,0 +1,18 @@
+{
+  "name": "تحدي الـ 90 يوم | معاً للتعافي",
+  "short_name": "تحدي 90 يوم",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png"
+    }
+  ]
+}
